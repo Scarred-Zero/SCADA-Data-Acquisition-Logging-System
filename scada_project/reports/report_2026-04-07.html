@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCADA Daily Report — 2026-04-07</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Josefin Sans">
+    <style>
+      /* Reset & base─ */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f0f2f5;
+        color: #1a1a2e;
+        padding: 24px;
+      }
+
+      /* Page header */
+      .report-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #e0e0e0;
+        padding: 32px 40px;
+        border-radius: 12px;
+        margin-bottom: 28px;
+      }
+      .report-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .report-header .meta {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #a0aec0;
+        display: flex;
+        gap: 24px;
+      }
+      .report-header .meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Section headers─ */
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 28px 0 12px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #e2e8f0;
+      }
+
+      /* Summary cards─ */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+      .card {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+      }
+      .card .card-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2b6cb0;
+      }
+      .card .card-value.alert {
+        color: #c53030;
+      }
+      .card .card-label {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* Tag stats table─ */
+      .table-wrap {
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        overflow: hidden;
+        margin-bottom: 24px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      thead {
+        background: #2b6cb0;
+        color: #ffffff;
+      }
+      thead th {
+        padding: 12px 16px;
+        text-align: left;
+        font-weight: 600;
+      }
+      tbody tr {
+        border-bottom: 1px solid #e2e8f0;
+      }
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+      tbody tr:hover {
+        background: #ebf8ff;
+      }
+      tbody td {
+        padding: 11px 16px;
+      }
+      .trend-up {
+        color: #c53030;
+        font-weight: 600;
+      }
+      .trend-down {
+        color: #276749;
+        font-weight: 600;
+      }
+      .trend-flat {
+        color: #718096;
+      }
+
+      /* Bottleneck alert banner─ */
+      .bottleneck-banner {
+        background: #fff5f5;
+        border: 1px solid #fed7d7;
+        border-left: 4px solid #c53030;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+      }
+      .bottleneck-banner h4 {
+        color: #c53030;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .bottleneck-banner p {
+        color: #742a2a;
+        font-size: 13px;
+      }
+
+      .no-issues {
+        background: #f0fff4;
+        border: 1px solid #c6f6d5;
+        border-left: 4px solid #276749;
+        border-radius: 8px;
+        padding: 14px 20px;
+        color: #276749;
+        font-size: 14px;
+        margin-bottom: 16px;
+      }
+
+      /* Fault events table */
+      .fault-code {
+        display: inline-block;
+        background: #fed7d7;
+        color: #c53030;
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .resolved {
+        color: #276749;
+        font-weight: 600;
+      }
+      .unresolved {
+        color: #c53030;
+        font-weight: 600;
+      }
+
+      /* Footer */
+      .footer {
+        margin-top: 36px;
+        text-align: center;
+        font-size: 12px;
+        color: #a0aec0;
+      }
+
+      .xeroDev {
+        background: linear-gradient(to right, cyan 0%, #03090a 50%, cyan 100%);
+        background-clip: text;
+        color: transparent;
+        font-family: 'Josefin Sans', sans-serif;
+        animation: shimmer 8s linear infinite;
+    }
+    
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+    }
+        @keyframes shimmer {
+        0% {
+            background-position: -200px 0;
+        }
+        100% {
+            background-position: 200px 0;
+        }
+    }
+
+    .xeroDev:hover {
+        color: cyan !important;
+        text-decoration: underline;
+    }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <div class="report-header">
+      <h1>⚙ SCADA Daily Operations Report</h1>
+      <div class="meta">
+        <span>📅 2026-04-07</span>
+        <span>🕐 Generated: 2026-04-07 06:08:31 UTC</span>
+        <span>📊 510 readings logged</span>
+        <span>⚠ 8 fault event(s)</span>
+      </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="section-title">Overview</div>
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-value">510</div>
+        <div class="card-label">Total Readings</div>
+      </div>
+      <div class="card">
+        <div class="card-value">5</div>
+        <div class="card-label">Tags Monitored</div>
+      </div>
+      <div class="card">
+        <div class="card-value alert">
+          8
+        </div>
+        <div class="card-label">Fault Events</div>
+      </div>
+      <div class="card">
+        <div class="card-value alert">
+          1
+        </div>
+        <div class="card-label">Bottlenecks</div>
+      </div>
+    </div>
+
+    <!-- TAG STATISTICS═ -->
+    <div class="section-title">Tag Statistics — Daily Min / Avg / Max</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tag Name</th>
+            <th>Unit</th>
+            <th>Min</th>
+            <th>Average</th>
+            <th>Max</th>
+            <th>Readings</th>
+            <th>Trend</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><strong>conveyor1_speed</strong></td>
+            <td>m/s</td>
+            <td>2.032</td>
+            <td>2.103</td>
+            <td>2.170</td>
+            <td>102</td>
+            <td>
+              
+              <span class="trend-flat">● Stable</span>
+              
+            </td>
+            <td>
+              
+              <span style="color: #276749">✓ Normal</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><strong>fault_code</strong></td>
+            <td></td>
+            <td>0.000</td>
+            <td>0.578</td>
+            <td>21.000</td>
+            <td>102</td>
+            <td>
+              
+              <span class="trend-flat">● Stable</span>
+              
+            </td>
+            <td>
+              
+              <span style="color: #276749">✓ Normal</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><strong>line1_pressure</strong></td>
+            <td>bar</td>
+            <td>4.379</td>
+            <td>4.508</td>
+            <td>4.629</td>
+            <td>102</td>
+            <td>
+              
+              <span class="trend-flat">● Stable</span>
+              
+            </td>
+            <td>
+              
+              <span style="color: #276749">✓ Normal</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><strong>motor1_rpm</strong></td>
+            <td>RPM</td>
+            <td>1414.000</td>
+            <td>1453.412</td>
+            <td>1484.000</td>
+            <td>102</td>
+            <td>
+              
+              <span class="trend-flat">● Stable</span>
+              
+            </td>
+            <td>
+              
+              <span style="color: #c53030; font-weight: 700">⚠ BOTTLENECK</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><strong>zone1_temp</strong></td>
+            <td>°C</td>
+            <td>71.302</td>
+            <td>71.971</td>
+            <td>72.698</td>
+            <td>102</td>
+            <td>
+              
+              <span class="trend-flat">● Stable</span>
+              
+            </td>
+            <td>
+              
+              <span style="color: #276749">✓ Normal</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BOTTLENECK ALERTS═ -->
+    <div class="section-title">Bottleneck Analysis</div>
+     
+    <div class="bottleneck-banner">
+      <h4>⚠ motor1_rpm — Sustained Threshold Breach</h4>
+      <p>
+        Average value
+        <strong>1453.412 RPM</strong>
+        exceeded the warning threshold of
+        <strong>85.0</strong>
+        for <strong>102 consecutive readings</strong>. Max
+        recorded: <strong>1484.000</strong>.
+      </p>
+    </div>
+     
+
+    <!-- FAULT EVENTS -->
+    <div class="section-title">Fault Events</div>
+    
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tag</th>
+            <th>Fault Code</th>
+            <th>Triggered At</th>
+            <th>Resolved At</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">2</span></td>
+            <td>06:08:04</td>
+            <td>06:08:10</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">5</span></td>
+            <td>06:07:54</td>
+            <td>06:07:59</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">21</span></td>
+            <td>06:06:58</td>
+            <td>06:07:03</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">1</span></td>
+            <td>06:04:58</td>
+            <td>06:05:03</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">10</span></td>
+            <td>06:04:06</td>
+            <td>06:04:11</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">5</span></td>
+            <td>06:03:22</td>
+            <td>06:03:28</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">5</span></td>
+            <td>06:02:45</td>
+            <td>06:02:50</td>
+            <td>0m 5s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td>fault_code</td>
+            <td><span class="fault-code">10</span></td>
+            <td>06:00:56</td>
+            <td>06:01:04</td>
+            <td>0m 8s</td>
+            <td>
+              
+              <span class="resolved">✓ Resolved</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    
+
+    <!-- FOOTER -->
+    <div class="footer">
+      SCADA Data Acquisition System — Automated Report | Generated by
+      reporter.py | Data window: 2026-04-07 UTC | Crafted by <a href="https://xerodev.vercel.app/" target="_blank" class="xeroDev">XeroDev</a>
+    </div>
+  </body>
+</html>

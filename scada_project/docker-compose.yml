@@ -1,0 +1,50 @@
+# docker-compose.yml
+# SCADA Data Acquisition System — Production Compose Configuration
+# Usage: docker compose up --build
+# Requires: .env file (copy from .env.example and fill in values)
+
+volumes:
+  postgres_data:      # Persists PostgreSQL data across container restarts
+  reports_output:     # Named volume for generated reports
+
+services:
+
+  # PostgreSQL 15─
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${DB_NAME}
+      POSTGRES_USER:     ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # Python SCADA Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime          # Explicitly target the runtime stage
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - reports_output:/app/reports
+      - ./src:/app/src         # Live-mount for development — remove in production
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"        # Rotate logs at 10 MB
+        max-file: "5"         # Keep last 5 rotated files
